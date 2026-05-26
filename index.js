@@ -1,0 +1,1 @@
+console.log("Products API project initialized")
