@@ -1,9 +1,10 @@
 import {
     getAllProductsService,
     getProductByIdService,
+    createProductService,
 } from '../services/products.service.js';
 
-export const getAllProducts = async(req, res) => {
+export const getAllProducts = async (req, res) => {
     const products = await getAllProductsService();
 
     res.json({
@@ -11,12 +12,12 @@ export const getAllProducts = async(req, res) => {
     });
 };
 
-export const getProductById = async(req, res) => {
+export const getProductById = async (req, res) => {
     const { id } = req.params;
 
     const product = await getProductByIdService(id);
 
-    if(!product) {
+    if (!product) {
         return res.status(404).json({
             message: 'Product not found',
         });
@@ -24,5 +25,18 @@ export const getProductById = async(req, res) => {
 
     res.json({
         data: product,
+    });
+};
+
+export const createProduct = async (req, res) => {
+    const result = await createProductService(req.body);
+    if (result.error) {
+        return res.status(400).json({
+            message: result.error,
+        });
+    }
+
+    return res.status(201).json({
+        data: result.data,
     });
 };

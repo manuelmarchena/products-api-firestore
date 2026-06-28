@@ -26,3 +26,16 @@ export const getAllProductsRepository = async () => {
 export const getProductByIdRepository = async (id) => {
     return products.find((product) => product.id === id) || null;
 };
+
+export const createProductRepository = async (productData) => {
+    const id = String(products.length + 1);
+    
+    const newProduct = {
+        id,
+        ...productData,
+    };
+
+    products.push(newProduct);
+
+    return newProduct;
+};
