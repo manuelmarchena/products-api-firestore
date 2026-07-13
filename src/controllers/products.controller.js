@@ -2,6 +2,7 @@ import {
     getAllProductsService,
     getProductByIdService,
     createProductService,
+    deleteProductService,
 } from '../services/products.service.js';
 
 export const getAllProducts = async (req, res) => {
@@ -40,3 +41,16 @@ export const createProduct = async (req, res) => {
         data: result.data,
     });
 };
+
+export const deleteProduct = async (req, res) => {
+    const result = await deleteProductService(req.params.id);
+    if (result.error) {
+        return res.status(404).json({
+            message: result.error,
+        });
+    }
+
+    return res.status(200).json({
+        data: result.data,
+    });
+}

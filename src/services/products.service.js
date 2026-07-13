@@ -2,6 +2,7 @@ import {
     getAllProductsRepository,
     getProductByIdRepository,
     createProductRepository,
+    deleteProductRepository,
 } from '../repositories/products.repository.js';
 
 export const getAllProductsService = async () => {
@@ -40,3 +41,22 @@ export const createProductService = async (productData) => {
         data: createdProduct,
     };
 };
+
+export const deleteProductService = async (id) => {
+    if(!id){
+        return {
+            error: 'Product id is required',
+        };
+    };
+
+    const deletedProduct = await deleteProductRepository(id)
+
+    if ( deletedProduct === null ) {
+        return {
+            error: 'Product not found',
+        };
+    }
+    return {
+        data: deletedProduct,
+    };
+}

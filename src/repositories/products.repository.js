@@ -1,3 +1,4 @@
+
 const products = [
     {
         id: '1',
@@ -39,3 +40,15 @@ export const createProductRepository = async (productData) => {
 
     return newProduct;
 };
+
+export const deleteProductRepository = async (id) => {
+    const productIndex = products.findIndex((product) => product.id === id);
+
+    if(productIndex === -1) {
+       return null;
+    };
+
+    const [deletedProduct] = products.splice(productIndex, 1);
+
+    return deletedProduct;
+}
