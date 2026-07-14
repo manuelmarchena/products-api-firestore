@@ -1,54 +1,82 @@
-
-const products = [
-    {
-        id: '1',
-        title: 'Mechanical Keyboard',
-        price: 120,
-        category: 'electronics',
-    },
-    {
-        id: '2',
-        title: 'Wireless Mouse',
-        price: 45,
-        category: 'electronics',
-    },
-    {
-        id: '3',
-        title: 'Notebook',
-        price: 10,
-        category: 'stationery',
-    },
-];
+import {
+    collection,
+    getDocs,
+    doc,
+    getDoc,
+    addDoc,
+    deleteDoc,
+    query,
+    where,
+} from 'firebase/firestore';
+import { db } from '../config/firebase.config.js';
+const PRODUCTS_COLLECTION = 'products';
 
 export const getAllProductsRepository = async () => {
-    return products;
+    const productsSnapshot = await getDocs(collection(db, PRODUCTS_COLLECTION));
+
+    return productsSnapshot.docs.map((productDoc) => ({
+        id: productDoc.id,
+        ...productDoc.data(),
+    }));
 };
 
 export const getProductByIdRepository = async (id) => {
-    return products.find((product) => product.id === id) || null;
+    const productRef = doc(db, PRODUCTS_COLLECTION, id);
+    const productSnapshot = await getDoc(productRef);
+
+    if (!productSnapshot.exists()) {
+        return null;
+    }
+
+    return {
+        id: productSnapshot.id,
+        ...productSnapshot.data(),
+    };
 };
 
 export const createProductRepository = async (productData) => {
-    const id = String(products.length + 1);
-    
-    const newProduct = {
-        id,
+    const productRef = await addDoc(collection(db, PRODUCTS_COLLECTION), productData);
+
+    return {
+        id: productRef.id,
         ...productData,
     };
-
-    products.push(newProduct);
-
-    return newProduct;
 };
 
 export const deleteProductRepository = async (id) => {
-    const productIndex = products.findIndex((product) => product.id === id);
+    const productRef = doc(db, PRODUCTS_COLLECTION, id);
+    const productSnapshot = await getDoc(productRef);
 
-    if(productIndex === -1) {
-       return null;
+    if (!productSnapshot.exists()) {
+        return null;
+    }
+
+    const deletedProduct = {
+        id: productSnapshot.id,
+        ...productSnapshot.data(),
     };
 
-    const [deletedProduct] = products.splice(productIndex, 1);
-
+    await deleteDoc(productRef);
     return deletedProduct;
-}
+};
+
+export const findProductByTitleAndCategoryRepository = async (title, category) => {
+    const productsQuery = query(
+        collection(db, PRODUCTS_COLLECTION),
+        where('title', '==', title),
+        where('category', '==', category)
+    );
+
+    const productsSnapshot = await getDocs(productsQuery);
+
+    if (productsSnapshot.empty) {
+        return null;
+    }
+
+    const productDoc = productsSnapshot.docs[0];
+
+    return {
+        id: productDoc.id,
+        ...productDoc.data(),
+    };
+};
