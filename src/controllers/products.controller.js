@@ -6,51 +6,81 @@ import {
 } from '../services/products.service.js';
 
 export const getAllProducts = async (req, res) => {
-    const products = await getAllProductsService();
+    try {
+        const products = await getAllProductsService();
 
-    res.json({
-        data: products,
-    });
+        return res.json({
+            data: products,
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: 'Error getting products',
+            error: error.message,
+        });
+    }
 };
 
 export const getProductById = async (req, res) => {
-    const { id } = req.params;
+    try {
+        const { id } = req.params;
 
-    const product = await getProductByIdService(id);
+        const product = await getProductByIdService(id);
 
-    if (!product) {
-        return res.status(404).json({
-            message: 'Product not found',
+        if (!product) {
+            return res.status(404).json({
+                message: 'Product not found',
+            });
+        }
+
+        return res.json({
+            data: product,
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: 'Error getting product',
+            error: error.message,
         });
     }
-
-    res.json({
-        data: product,
-    });
 };
 
 export const createProduct = async (req, res) => {
-    const result = await createProductService(req.body);
-    if (result.error) {
-        return res.status(400).json({
-            message: result.error,
+    try {
+        const result = await createProductService(req.body);
+
+        if (result.error) {
+            return res.status(400).json({
+                message: result.error,
+            });
+        }
+
+        return res.status(201).json({
+            data: result.data,
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: 'Error creating product',
+            error: error.message,
         });
     }
-
-    return res.status(201).json({
-        data: result.data,
-    });
 };
 
 export const deleteProduct = async (req, res) => {
-    const result = await deleteProductService(req.params.id);
-    if (result.error) {
-        return res.status(404).json({
-            message: result.error,
+    try {
+        const result = await deleteProductService(req.params.id);
+
+        if (result.error) {
+            return res.status(404).json({
+                message: result.error,
+            });
+        }
+
+        return res.status(200).json({
+            data: result.data,
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: 'Error deleting product',
+            error: error.message,
         });
     }
-
-    return res.status(200).json({
-        data: result.data,
-    });
-}
+};
